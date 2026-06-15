@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<body style="width:300px; padding:10px; font-family:sans-serif">
+  <h3>Focus Guard</h3>
+  <input id="siteInput" placeholder="e.g. docs.google.com" style="width:100%"/>
+  <button id="addBtn">Add Site</button>
+  <ul id="siteList"></ul>
+
+  <script>
+    // load existing allowed sites
+    chrome.storage.sync.get("allowedSites", (data) => {
+      const sites = data.allowedSites || [];
+      sites.forEach(site => addToList(site));
+    });
+
+    // add a site
+    document.getElementById("addBtn").onclick = () => {
+      const site = document.getElementById("siteInput").value.trim();
+      if (!site) return;
+      chrome.storage.sync.get("allowedSites", (data) => {
+        const sites = data.allowedSites || [];
+        sites.push(site);
+        chrome.storage.sync.set({ allowedSites: sites });
+        addToList(site);
+      });
+    };
+
+    function addToList(site) {
+      const li = document.createElement("li");
+      li.textContent = site;
+      document.getElementById("siteList").appendChild(li);
+    }
+  </script>
+</body>
+</html>

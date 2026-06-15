@@ -1,0 +1,15 @@
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status !== "complete") return;
+
+  chrome.storage.sync.get("allowedSites", (data) => {
+    const allowed = data.allowedSites || [];
+    const url = tab.url || "";
+
+    const isAllowed = allowed.some(site => url.includes(site));
+
+    if (!isAllowed) {
+      // plays sound — we'll add the audio file next
+      chrome.tabs.sendMessage(tabId, { action: "playSound" });
+    }
+  });
+});
